@@ -1,16 +1,3 @@
-
-enum OPS{
-	NOP,
-	CREATE
-};
-struct Operator{
-	int op;
-	struct Operator *next;
-};
-struct Operand{
-	char *ope;
-	struct Operand *next;
-};
 struct View{
 	struct Database *db;
 	struct Relation *rel;
