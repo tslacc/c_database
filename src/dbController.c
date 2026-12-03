@@ -76,6 +76,15 @@ static void dbAlterHandler(struct DBController *const dbc, const char *const cmd
 	if(strcmp(cmd+tok->tokens[1], "TABLE")==0)
 		dbc->view->rel = getRelationByNameFromDB(dbc->view->db, cmd+tok->tokens[2]);
 }
+static void dbNameColumns(struct DBController *const dbc, const char *const cmd, const struct StringTokens *const tok){
+	if(tok->tokenCount < 2) return;
+	unsigned int i = 0;
+	while(i < tok->tokenCount && i < dbc->view->rel->fieldsUsed){
+		(dbc->view->rel->fields[i]) = malloc(strlen(cmd+tok->tokens[i])+1);
+		memcpy(dbc->view->rel->fields[i], cmd+tok->tokens[i], strlen(cmd+tok->tokens[i]));
+		(dbc->view->rel->fields[i])[strlen(cmd+tok->tokens[i])] = '\0';
+	}
+}
 static void printHelp(void){
 	printf("help print here\n");
 }
@@ -85,13 +94,15 @@ static void parseStringCommand(struct DBController *const dbc, char *const cmd){
 	printf("in str %s, retrieved %u tokens\n", cmd, str_tok.tokenCount);
 	printf("nextToken is %s\n", (cmd+str_tok.tokens[0]));
 	const char *const carg0 = cmd+str_tok.tokens[0];
-	if(strcmp((carg0),"CREATE")==0){//CREATE Relname Colname
+	if(strcmp((carg0),"CREATE")==0){//CREATE Relname Colnum
 		dbCreateTableHandler(dbc, cmd, &str_tok);
+	} else if(strcmp((carg0),"NAME")==0){
+		dbNameColumns(dbc, cmd, &str_tok);
 	} else if (strcmp((carg0),"SELECT")==0){//Select COLUMNS to modify
 		dbSelectHandler(dbc, cmd, &str_tok);
 	} else if (strcmp(carg0, "DROP")==0){//Drop current view columns
 		dbDropHandler(dbc, cmd, &str_tok);
-	} else if (strcmp(carg0, "INSERT")==0){ //Add new record(s). Should change mode
+	} else if (strcmp(carg0, "INSERT")==0){ // INSERT name, col values, must match SELECT
 		dbInsertHandler(dbc, cmd, &str_tok);
 	} else if (strcmp(carg0, "ALTER")==0){//Select a RELATION to modify
 		dbAlterHandler(dbc, cmd, &str_tok);
@@ -99,13 +110,16 @@ static void parseStringCommand(struct DBController *const dbc, char *const cmd){
 }
 
 void dbcControlLoop(struct DBController *const dbc){
-	consoleLineToBuffer(dbc->uInput, sizeof(dbc->uInput));
-	printf("entered string: \n\t%s\n\tsize: %lu\n", dbc->uInput, strlen(dbc->uInput));
-	if(strcmp(dbc->uInput, "exit")==0){
-		return;
-	} else if(strcmp(dbc->uInput, "help")==0){
-		printHelp();
-	} else parseStringCommand(dbc, dbc->uInput);
+	while(1){
+		printf("Query user input:\n");
+		consoleLineToBuffer(dbc->uInput, sizeof(dbc->uInput));
+		printf("entered string: \n\t%s\n\tsize: %lu\n", dbc->uInput, strlen(dbc->uInput));
+		if(strcmp(dbc->uInput, "exit")==0){
+			return;
+		} else if(strcmp(dbc->uInput, "help")==0){
+			printHelp();
+		} else parseStringCommand(dbc, dbc->uInput);
+	}
 	return;
 }
 struct DBController *newDBController(struct Database *currentDB){
