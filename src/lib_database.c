@@ -51,8 +51,6 @@ static void freeRelation(struct Relation *rel){
 	free(rel);
 }
 struct Relation *dbMakeRelation(struct Database *const db, const char *name, const uint32_t numFields){
-#include <stdio.h>
-	printf("Making relation 54\n");
 	struct Relation *result = newRelation(name, numFields);
 	db->relationsAllocated++;
 	db->relations = realloc(db->relations, sizeof(struct Relation *));
