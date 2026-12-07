@@ -76,6 +76,9 @@ static void dbAlterHandler(struct DBController *const dbc, const char *const cmd
 	if(strcmp(cmd+tok->tokens[1], "TABLE")==0)
 		dbc->view->rel = getRelationByNameFromDB(dbc->view->db, cmd+tok->tokens[2]);
 }
+/*static void dbPrintHandler(struct DBController *dbc)
+Print the view's selected columns and rows.
+*/
 static void dbNameColumns(struct DBController *const dbc, const char *const cmd, const struct StringTokens *const tok){
 	if(tok->tokenCount < 2) return;
 	unsigned int i = 0;
