@@ -4,7 +4,7 @@
 
 struct Record{
 	// Primary key
-	char *name;
+	char *name; //TODO REMOVE THIS KEY AND REPLACE WITH A COLUMN
 	unsigned long int *values;
 };
 struct Relation{
